@@ -1,0 +1,137 @@
+version: '3.8'
+
+services:
+  # =======================
+  #  MONGO (db_usuario)
+  # =======================
+  mongo-usuario:
+    image: mongo:6.0
+    container_name: db-mongo-usuario
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: Unu#2025
+      MONGO_INITDB_DATABASE: db_usuario
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo-usuario-data:/data/db
+    networks:
+      - msnet
+
+  # =======================
+  #  POSTGRES (db_producto)
+  # =======================
+  postgres-producto:
+    image: postgres:15
+    container_name: db-postgres-producto
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: Unu#2025
+      POSTGRES_DB: db_producto
+    ports:
+      - "5439:5432"
+    volumes:
+      - postgres-producto-data:/var/lib/postgresql/data
+    networks:
+      - msnet
+
+  # =======================
+  #  MYSQL (db_operacion)
+  # =======================
+  mysql-operacion:
+    image: mysql:8.0
+    container_name: db-mysql-operacion
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Unu#2025
+      MYSQL_DATABASE: db_operacion
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: Unu#2025
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysql-operacion-data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - msnet
+
+  # =======================
+  #  MS USUARIOS (PUERTO 85)
+  # =======================
+  ms-usuarios:
+    build:
+      context: ./msUsuarios
+      dockerfile: Dockerfile
+    container_name: ms-usuarios
+    restart: on-failure
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - MONGO_URI=mongodb://admin:Unu#2025@mongo-usuario:27017/db_usuario
+      - SERVER_PORT=85
+    ports:
+      - "85:85"
+    depends_on:
+      - mongo-usuario
+    networks:
+      - msnet
+
+  # =======================
+  #  MS PRODUCTO (PUERTO 86)
+  # =======================
+  ms-producto:
+    build:
+      context: ./msProducto
+      dockerfile: Dockerfile
+    container_name: ms-producto
+    restart: on-failure
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-producto:5432/db_producto
+      - SPRING_DATASOURCE_USERNAME=admin
+      - SPRING_DATASOURCE_PASSWORD=Unu#2025
+      - SERVER_PORT=86
+    ports:
+      - "86:86"
+    depends_on:
+      - postgres-producto
+    networks:
+      - msnet
+
+  # =======================
+  #  MS OPERACION (PUERTO 87)
+  # =======================
+  ms-operacion:
+    build:
+      context: ./msOperacion
+      dockerfile: Dockerfile
+    container_name: ms-operacion
+    restart: on-failure
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-operacion:3306/db_operacion?useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=admin
+      - SPRING_DATASOURCE_PASSWORD=Unu#2025
+      - SERVER_PORT=87
+    ports:
+      - "87:87"
+    depends_on:
+      - mysql-operacion
+    networks:
+      - msnet
+
+# =======================
+# VOLUMENES
+# =======================
+volumes:
+  mongo-usuario-data:
+  postgres-producto-data:
+  mysql-operacion-data:
+
+# =======================
+# NETWORK
+# =======================
+networks:
+  msnet:
+    external: false

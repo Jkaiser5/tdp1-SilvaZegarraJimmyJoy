@@ -1,0 +1,11 @@
+msUsuario - Post http://localhost:85/api/auth/login
+JSON{
+  "BIENVENIDO USUARIO" 200
+}
+ 
+SCRIPT DE BASE DE DATOS: MONGO DB
+db.usuario.insertOne({
+    idUsuario: "101",
+    nombre: "tester_td",
+    clave: "pass123"
+})

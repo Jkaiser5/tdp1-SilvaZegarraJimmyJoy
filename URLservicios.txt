@@ -1,0 +1,6 @@
+msProducto - PATCH http://localhost:86/api/productos/1/precio
+
+JSON {
+    "precio": 150.75
+}
+

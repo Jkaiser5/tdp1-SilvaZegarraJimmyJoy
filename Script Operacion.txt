@@ -1,0 +1,23 @@
+CREATE DATABASE IF NOT EXISTS db_operacion;
+USE db_operacion;
+CREATE TABLE IF NOT EXISTS operacion (
+  `idOperacion` BIGINT NOT NULL AUTO_INCREMENT,
+  `idCliente` BIGINT NOT NULL,
+  `tipoOperacion` VARCHAR(255) NOT NULL,
+  `total` DECIMAL(10, 2) NOT NULL,
+  
+  PRIMARY KEY (`idOperacion`)
+);
+
+
+INSERT INTO operacion (idCliente, tipoOperacion, total) VALUES
+(101, 'COMPRA', 1500.50),
+(102, 'VENTA', 800.00),
+(101, 'COMPRA', 320.75),
+(103, 'COMPRA', 2500.00),
+(102, 'VENTA', 120.20);
+
+
+url: http://localhost:87/api/v1/operaciones/registrar
+
+

@@ -1,0 +1,20 @@
+	POSGRES
+
+-- 1. Query para CREAR LA TABLA (si es que Hibernate no la creó)
+-- JPA usa "id_producto" por defecto para "idProducto"
+CREATE TABLE IF NOT EXISTS producto (
+    id_producto BIGSERIAL PRIMARY KEY,
+    nombre VARCHAR(255) NOT NULL,
+    precio DOUBLE PRECISION NOT NULL
+);
+
+-- 2. Query para INSERTAR un producto para probar el endpoint
+-- Esto es crucial para que tu prueba de "ActualizarPrecio" funcione
+-- (CORREGIDO: Se quitó el "ON CONFLICT" que causaba el error)
+INSERT INTO producto (nombre, precio) 
+VALUES ('Laptop Gamer', 1500.00);
+
+-- 3. Query para VERIFICAR que se insertó
+SELECT * FROM producto;
+
+
